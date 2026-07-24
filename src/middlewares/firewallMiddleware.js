@@ -1,5 +1,4 @@
-// Import your Mongoose model for logging
-const AuditLog = require("../models/AuditLog");
+const { auditLogs } = require("../models/auditLogs");
 
 const { checkInjection } = require("../scanners/injection");
 const { checkPII } = require("../scanners/pii");
@@ -36,16 +35,13 @@ const firewallMiddleware = async (req, res, next) => {
       sql: sqlResult,
     };
 
-    // 4. Log the event to MongoDB
-    // We log both allowed and blocked requests so the React dashboard has complete traffic data.
-    await AuditLog.create({
+    await auditLogs.create({
       prompt: prompt,
       action: isBlocked ? "BLOCKED" : "ALLOWED",
       flags: scanDetails,
       ipAddress: req.ip,
     });
 
-    // 5. Halt the request if malicious
     if (isBlocked) {
       return res.status(403).json({
         error:
