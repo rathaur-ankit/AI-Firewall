@@ -1,12 +1,11 @@
-const redis = require("redis");
+import { createClient } from "redis";
+require("dotenv").config();
 
-const redisClient = redis.createClient({
-  url: process.env.REDIS_URI || "redis://localhost:6379",
+const client = createClient({
+  username: "default",
+  password: process.env.REDIS_PASS,
+  socket: {
+    host: process.env.REDIS_HOST,
+    port: process.env.PORT,
+  },
 });
-
-redisClient.on("error", (err) => console.error("Redis Client Error", err));
-redisClient.on("connect", () => console.log("Redis connected successfully"));
-
-redisClient.connect().catch(console.error);
-
-module.exports = redisClient;
