@@ -76,7 +76,7 @@ const getLogById = async (req, res) => {
   }
 };
 
-const settings = async (req, res) => {
+const systemSettings = async (req, res) => {
   try {
     let config = await settings.findOne({ configId: "global_settings" });
 
@@ -97,5 +97,5 @@ module.exports = {
   getLogs,
   getStats,
   getLogById,
-  settings,
+  systemSettings,
 };

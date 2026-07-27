@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 
-const auditinfo = new mongoose.Schema(
+const auditInfo = new mongoose.Schema(
   {
     flagged: { type: Boolean, default: false },
     reason: { type: String, default: null },
@@ -8,7 +8,7 @@ const auditinfo = new mongoose.Schema(
   { _id: false },
 );
 
-const auditLogs = new mongoose.Schema(
+const AuditLogs = new mongoose.Schema(
   {
     prompt: {
       type: String,
@@ -42,5 +42,5 @@ const auditLogs = new mongoose.Schema(
   },
 );
 
-const auditLogs = mongoose.model("auditLogs", auditLogSchema);
+const auditLogs = mongoose.model("auditLogs", AuditLogs);
 module.exports = { auditLogs };

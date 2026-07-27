@@ -1,7 +1,7 @@
 const { createClient } = require("redis");
 require("dotenv").config();
 
-const client = createClient({
+const redisClient = createClient({
   username: "default",
   password: process.env.REDIS_PASS,
   socket: {
