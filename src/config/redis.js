@@ -1,4 +1,4 @@
-import { createClient } from "redis";
+const { createClient } = require("redis");
 require("dotenv").config();
 
 const client = createClient({
@@ -9,3 +9,4 @@ const client = createClient({
     port: process.env.PORT,
   },
 });
+module.exports = { redisClient };
