@@ -42,5 +42,5 @@ const auditLogs = new mongoose.Schema(
   },
 );
 
-const auditLogs = mongoose.model("AuditLog", auditLogSchema);
+const auditLogs = mongoose.model("auditLogs", auditLogSchema);
 module.exports = { auditLogs };
