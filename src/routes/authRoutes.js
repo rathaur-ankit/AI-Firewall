@@ -1,5 +1,6 @@
 const express = require("express");
-const authRouter = express();
+const authRouter = express.Router();
+const { userMiddleware } = require("../middlewares/userMiddleware");
 
 authRouter.post("/register", register);
 authRouter.post("/login", login);
