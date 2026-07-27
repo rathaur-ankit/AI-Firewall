@@ -2,7 +2,7 @@ const jwt = require("jsonwebtoken");
 const { User } = require("../models/user");
 require("dotenv").config();
 
-const adminMiddlewareMiddleware = async (req, res, next) => {
+const adminMiddleware = async (req, res, next) => {
   const { token } = req.cookies;
   if (!token) return res.status(401).send("token not found ");
   try {
