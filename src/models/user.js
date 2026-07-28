@@ -8,7 +8,7 @@ const userSchema = new mongoose.Schema(
       minLength: 3,
       maxLength: 20,
     },
-    email: {
+    emailId: {
       type: String,
       required: true,
       unique: true,
@@ -18,7 +18,7 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       required: true,
-      minlenght: 8,
+      minLength: 8,
       select: false,
     },
     role: {

@@ -7,6 +7,7 @@ const { authRouter } = require("./routes/authRoutes");
 
 app.use(express.json());
 app.use(cookieparser());
+
 app.use("/proxy", proxyRouter);
 app.use("/admin", adminRouter);
 app.use("/user", authRouter);
