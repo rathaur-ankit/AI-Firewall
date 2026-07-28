@@ -6,7 +6,8 @@ const loadModel = async () => {
   if (!injectionClassifier) {
     injectionClassifier = await pipeline(
       "text-classification",
-      "Xenova/deberta-v3-base-prompt-injection",
+      "ProtectAI/deberta-v3-base-prompt-injection",
+      { quantized: false },
     );
   }
   return injectionClassifier;

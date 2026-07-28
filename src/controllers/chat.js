@@ -20,7 +20,7 @@ const chat = async (req, res) => {
       ],
     };
 
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${process.env.GEMINI_API}`;
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${process.env.GEMINI_API}`;
 
     const response = await axios.post(geminiUrl, geminiPayload, {
       headers: {
