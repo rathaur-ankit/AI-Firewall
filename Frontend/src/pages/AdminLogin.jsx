@@ -61,14 +61,14 @@ export const AdminLogin = () => {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">Admin Username</label>
+              <label className="text-xs font-semibold text-slate-300 font-sans">Admin Email / Username</label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5" />
                 <input
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="admin"
+                  placeholder="admin@aifirewall.io"
                   required
                   className="w-full bg-slate-900 border border-slate-700/80 rounded-xl py-2.5 pl-10 pr-4 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-all font-mono"
                 />
@@ -103,12 +103,17 @@ export const AdminLogin = () => {
           <div className="pt-3 border-t border-slate-800 text-center">
             <button
               type="button"
-              onClick={handleQuickAdmin}
+              onClick={() => {
+                setUsername('admin@aifirewall.io');
+                setPassword('adminpassword123');
+                setError(null);
+              }}
               className="text-xs text-rose-400 hover:text-rose-300 flex items-center justify-center gap-1.5 mx-auto font-medium transition-colors"
             >
-              <Sparkles className="w-3.5 h-3.5" /> Fill Demo Admin (admin / admin123)
+              <Sparkles className="w-3.5 h-3.5" /> Fill Admin Credentials (admin@aifirewall.io)
             </button>
           </div>
+
         </div>
       </div>
     </div>
