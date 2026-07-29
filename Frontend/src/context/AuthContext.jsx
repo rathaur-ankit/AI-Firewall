@@ -6,35 +6,50 @@ const AuthContext = createContext(null);
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
     const saved = localStorage.getItem('aif_user');
-    return saved ? JSON.parse(saved) : { id: 'usr_demo', name: 'Demo User', email: 'user@aifirewall.io' };
+    return saved ? JSON.parse(saved) : null;
   });
-  const [token, setToken] = useState(() => localStorage.getItem('aif_user_token') || 'demo_token_123');
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Restore session from backend on mount
   useEffect(() => {
-    if (user) {
-      localStorage.setItem('aif_user', JSON.stringify(user));
-    } else {
-      localStorage.removeItem('aif_user');
-    }
-  }, [user]);
-
-  useEffect(() => {
-    if (token) {
-      localStorage.setItem('aif_user_token', token);
-    } else {
-      localStorage.removeItem('aif_user_token');
-    }
-  }, [token]);
+    const checkSession = async () => {
+      try {
+        const data = await apiService.getCurrentUser();
+        if (data.user) {
+          const userObj = {
+            id: data.user.id,
+            name: data.user.firstName,
+            email: data.user.emailId,
+            role: data.user.role
+          };
+          setUser(userObj);
+          localStorage.setItem('aif_user', JSON.stringify(userObj));
+        }
+      } catch (err) {
+        setUser(null);
+        localStorage.removeItem('aif_user');
+        localStorage.removeItem('aif_token');
+      } finally {
+        setLoading(false);
+      }
+    };
+    checkSession();
+  }, []);
 
   const login = async (email, password) => {
     setLoading(true);
     setError(null);
     try {
       const res = await apiService.loginUser(email, password);
-      setUser(res.user);
-      setToken(res.token);
+      const userObj = {
+        id: res.user.id,
+        name: res.user.firstName,
+        email: res.user.emailId,
+        role: res.user.role
+      };
+      setUser(userObj);
+      localStorage.setItem('aif_user', JSON.stringify(userObj));
       return res;
     } catch (err) {
       setError(err.message || 'Login failed');
@@ -49,8 +64,14 @@ export const AuthProvider = ({ children }) => {
     setError(null);
     try {
       const res = await apiService.registerUser(name, email, password);
-      setUser(res.user);
-      setToken('token_' + Date.now());
+      const userObj = {
+        id: res.user.id,
+        name: res.user.firstName,
+        email: res.user.emailId,
+        role: res.user.role
+      };
+      setUser(userObj);
+      localStorage.setItem('aif_user', JSON.stringify(userObj));
       return res;
     } catch (err) {
       setError(err.message || 'Registration failed');
@@ -60,13 +81,32 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const logout = () => {
-    setUser(null);
-    setToken(null);
+  const logout = async () => {
+    setLoading(true);
+    try {
+      await apiService.logoutUser();
+    } catch (e) {
+    } finally {
+      setUser(null);
+      localStorage.removeItem('aif_user');
+      localStorage.removeItem('aif_token');
+      setLoading(false);
+    }
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, isAuthenticated: !!user, login, register, logout, loading, error, setError }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        isAuthenticated: !!user,
+        login,
+        register,
+        logout,
+        loading,
+        error,
+        setError
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
@@ -77,3 +117,4 @@ export const useAuth = () => {
   if (!context) throw new Error('useAuth must be used within an AuthProvider');
   return context;
 };
+
