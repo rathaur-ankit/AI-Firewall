@@ -11,6 +11,7 @@ const getLogs = async (req, res) => {
     // Fetch logs sorted by newest first
     const logs = await auditLogs
       .find()
+      .populate("user", "firstName emailId role")
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit);
@@ -60,7 +61,7 @@ const getStats = async (req, res) => {
 const getLogById = async (req, res) => {
   try {
     const logId = req.params.id;
-    const log = await auditLogs.findById(logId);
+    const log = await auditLogs.findById(logId).populate("user", "firstName emailId role");
 
     if (!log) {
       return res.status(404).json({ error: "Audit log not found." });
@@ -81,7 +82,7 @@ const systemSettings = async (req, res) => {
     let config = await settings.findOne({ configId: "global_settings" });
 
     if (!config) {
-      config = await SystemConfig.create({ configId: "global_settings" });
+      config = await settings.create({ configId: "global_settings" });
     }
 
     res.status(200).json({ data: config });
@@ -99,3 +100,4 @@ module.exports = {
   getLogById,
   systemSettings,
 };
+
