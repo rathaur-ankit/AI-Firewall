@@ -40,6 +40,7 @@ const firewallMiddleware = async (req, res, next) => {
       action: isBlocked ? "BLOCKED" : "ALLOWED",
       flags: scanDetails,
       ipAddress: req.ip,
+      user: req.user ? req.user._id : null,
     });
 
     if (isBlocked) {
