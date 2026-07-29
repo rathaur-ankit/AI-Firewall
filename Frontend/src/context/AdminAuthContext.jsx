@@ -8,7 +8,6 @@ export const AdminAuthProvider = ({ children }) => {
     const saved = localStorage.getItem('aif_admin');
     return saved ? JSON.parse(saved) : null;
   });
-  const [adminToken, setAdminToken] = useState(() => localStorage.getItem('aif_admin_token') || null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -20,21 +19,12 @@ export const AdminAuthProvider = ({ children }) => {
     }
   }, [admin]);
 
-  useEffect(() => {
-    if (adminToken) {
-      localStorage.setItem('aif_admin_token', adminToken);
-    } else {
-      localStorage.removeItem('aif_admin_token');
-    }
-  }, [adminToken]);
-
   const adminLogin = async (username, password) => {
     setLoading(true);
     setError(null);
     try {
       const res = await apiService.loginAdmin(username, password);
       setAdmin(res.admin);
-      setAdminToken(res.token);
       return res;
     } catch (err) {
       setError(err.message || 'Admin login failed');
@@ -44,13 +34,28 @@ export const AdminAuthProvider = ({ children }) => {
     }
   };
 
-  const adminLogout = () => {
-    setAdmin(null);
-    setAdminToken(null);
+  const adminLogout = async () => {
+    try {
+      await apiService.logoutUser();
+    } catch (e) {
+    } finally {
+      setAdmin(null);
+      localStorage.removeItem('aif_admin');
+    }
   };
 
   return (
-    <AdminAuthContext.Provider value={{ admin, adminToken, isAdminLoggedIn: !!admin, adminLogin, adminLogout, loading, error, setError }}>
+    <AdminAuthContext.Provider
+      value={{
+        admin,
+        isAdminLoggedIn: !!admin,
+        adminLogin,
+        adminLogout,
+        loading,
+        error,
+        setError
+      }}
+    >
       {children}
     </AdminAuthContext.Provider>
   );
@@ -61,3 +66,4 @@ export const useAdminAuth = () => {
   if (!context) throw new Error('useAdminAuth must be used within an AdminAuthProvider');
   return context;
 };
+
