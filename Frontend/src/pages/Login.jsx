@@ -24,8 +24,8 @@ export const Login = () => {
   };
 
   const handleDemoFill = () => {
-    setEmail('user@aifirewall.io');
-    setPassword('user123');
+    setEmail('ankit@example.com');
+    setPassword('password123');
     setError(null);
   };
 
