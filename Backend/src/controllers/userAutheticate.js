@@ -5,8 +5,10 @@ const { validate } = require("../utils/validator");
 const { redisClient } = require("../config/redis");
 require("dotenv").config();
 
+const JWT_SECRET = process.env.JWT_SECRET || "ai_firewall_secret_key_2026";
+
 const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET, {
+  return jwt.sign({ id }, JWT_SECRET, {
     expiresIn: "30d",
   });
 };
@@ -14,7 +16,7 @@ const generateToken = (id) => {
 const setTokenCookie = (res, token) => {
   res.cookie("token", token, {
     httpOnly: true,
-    sameSite: "strict",
+    sameSite: "lax",
     maxAge: 30 * 24 * 60 * 60 * 1000,
   });
 };
@@ -27,7 +29,7 @@ const register = async (req, res) => {
       return res.status(400).json({ error: validationError.message });
     }
 
-    const { firstName, emailId, password } = req.body;
+    const { firstName, emailId, password, role } = req.body;
 
     const userExists = await User.findOne({ emailId: emailId.toLowerCase() });
     if (userExists) {
@@ -39,10 +41,13 @@ const register = async (req, res) => {
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
+    const userRole = role === "admin" ? "admin" : "user";
+
     const user = await User.create({
       firstName: firstName,
       emailId: emailId.toLowerCase(),
       password: hashedPassword,
+      role: userRole,
     });
 
     const token = generateToken(user._id);
@@ -50,6 +55,13 @@ const register = async (req, res) => {
 
     res.status(201).json({
       message: "Registration successful",
+      token,
+      user: {
+        id: user._id,
+        firstName: user.firstName,
+        emailId: user.emailId,
+        role: user.role,
+      },
     });
   } catch (error) {
     console.error("Registration Error:", error);
@@ -68,7 +80,7 @@ const login = async (req, res) => {
     }
 
     const user = await User.findOne({ emailId: emailId.toLowerCase() }).select(
-      "+password",
+      "+password"
     );
 
     if (!user) {
@@ -85,6 +97,13 @@ const login = async (req, res) => {
 
     res.status(200).json({
       message: "Login successful",
+      token,
+      user: {
+        id: user._id,
+        firstName: user.firstName,
+        emailId: user.emailId,
+        role: user.role,
+      },
     });
   } catch (error) {
     console.error("Login Error:", error);
@@ -92,26 +111,46 @@ const login = async (req, res) => {
   }
 };
 
+const getMe = async (req, res) => {
+  try {
+    res.status(200).json({
+      user: {
+        id: req.user._id,
+        firstName: req.user.firstName,
+        emailId: req.user.emailId,
+        role: req.user.role,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ error: "Server error fetching user profile." });
+  }
+};
+
 const logout = async (req, res) => {
   try {
-    const token = req.cookies.token;
-    if (!token) {
-      return res.status(400).json({ error: "No active session found." });
-    }
-    const decoded = jwt.decode(token);
+    const token =
+      req.cookies.token ||
+      (req.headers.authorization && req.headers.authorization.startsWith("Bearer ")
+        ? req.headers.authorization.split(" ")[1]
+        : null);
 
-    if (decoded && decoded.exp) {
-      const currentTime = Math.floor(Date.now() / 1000);
-      const timeToLive = decoded.exp - currentTime;
+    if (token) {
+      const decoded = jwt.decode(token);
+      if (decoded && decoded.exp) {
+        const currentTime = Math.floor(Date.now() / 1000);
+        const timeToLive = decoded.exp - currentTime;
 
-      if (timeToLive > 0) {
-        await redisClient.setEx(`bl_${token}`, timeToLive, "blacklisted");
+        if (timeToLive > 0) {
+          try {
+            await redisClient.setEx(`bl_${token}`, timeToLive, "blacklisted");
+          } catch (e) {}
+        }
       }
     }
 
     res.clearCookie("token", {
       httpOnly: true,
-      sameSite: "strict",
+      sameSite: "lax",
     });
 
     res.status(200).json({ message: "Successfully logged out." });
@@ -121,4 +160,5 @@ const logout = async (req, res) => {
   }
 };
 
-module.exports = { register, login, logout };
+module.exports = { register, login, logout, getMe };
+
