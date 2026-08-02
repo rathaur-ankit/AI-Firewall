@@ -4,7 +4,7 @@ An intelligent full-stack API gateway and chat interface designed to protect Lar
 
 ## 🚀 Live Demo
 
-* **Frontend Web App:** [AI Firewall (Vercel)](https://ai-firewall-frontend-zeta.vercel.app/login)
+* **Frontend Web App:** [AI Firewall (Vercel)](https://ai-firewall-frontend-dfhh5flrn-ankit-1cb9.vercel.app/login)
 * **Backend API URL:** [AI Firewall API (Render)](https://ai-firewall-mm0x.onrender.com/)
 
 ## ✨ Key Features
